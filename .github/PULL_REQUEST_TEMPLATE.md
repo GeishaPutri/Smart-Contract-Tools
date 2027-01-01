@@ -5,7 +5,7 @@ Describe the problem and the change.
 ## Type
 
 - [ ] Detection improvement
-- [ ] CLI or web interface
+- [ ] Terminal interface
 - [ ] Documentation
 - [ ] Tests
 - [ ] Security hardening

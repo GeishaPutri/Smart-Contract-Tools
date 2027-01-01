@@ -16,7 +16,6 @@ SolGuard is a cross-platform terminal tool for heuristic Solidity smart-contract
 - Configurable path exclusions
 - Optional API-key storage for future provider integrations
 - Public GitHub repository scanning with a supplied repository URL
-- Local browser terminal with memory, recaps, skills, and API-key setup
 - Optional Slither/Mythril integration
 
 - API key via secure prompt or environment variable
@@ -24,10 +23,6 @@ SolGuard is a cross-platform terminal tool for heuristic Solidity smart-contract
 - Windows and Linux/Kali support
 
 ## Screenshots
-
-### Web terminal
-
-<img src="docs/solguard-web.png" alt="SolGuard web terminal" width="960">
 
 ### Terminal-only mode (PowerShell)
 
@@ -89,15 +84,6 @@ solguard scan ./contracts --format json --output solguard.json
 solguard scan ./contracts --fail-on high
 solguard rules
 ```
-
-Start the local browser terminal:
-
-```bash
-solguard web
-# Open http://127.0.0.1:8765
-```
-
-The browser UI is served over HTTP from `http://127.0.0.1:8765` (loopback only). Open that URL in a browser instead of opening the HTML file directly. The web terminal accepts only the allowlisted SolGuard commands; it does not execute arbitrary shell commands. Memory and custom skills are stored in `~/.solguard/memory.db`. The API-key form stores the selected provider key locally and is optional for static scanning.
 
 Run installed external analyzers together with built-in checks:
 

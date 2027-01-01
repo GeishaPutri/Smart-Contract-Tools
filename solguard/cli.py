@@ -14,10 +14,26 @@ from .analyzer import RULES, analyze_paths
 from .config import config_path, get_api_key, set_api_key
 from .report import render_csv, render_json, render_sarif, render_terminal, write_report
 from .github import clone_github_repository
-from .integrations import available_tools, run_external_tools
+from .integrations import run_external_tools
 
 
 SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "informational": 4}
+
+LOGO = r"""
+   _____   ____  _      ____  _    _       _____   ____  
+  / ____| / __ \| |    / __ \| |  | |     |  __ \ / /\ | 
+ | (___  | |  | | |   | |  | | |  | |     | |__) / /_ | |
+  \___ \ | |  | | |   | |  | | |  | |     |  ___/ '_ \| |
+  ____) || |__| | |___| |__| | |__| |     | |  / (_) | |
+ |_____/  \____/|______\____/ \____/      |_|  \___/|_|
+"""
+
+
+def print_banner() -> None:
+    print(LOGO.strip("\n"))
+    print("SolGuard  |  Smart-contract security console")
+    print("Terminal-only  |  80 rules  |  Local static analysis")
+    print()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,10 +67,6 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Return exit code 2 when findings meet this threshold")
     github.add_argument("--with-tools", action="store_true",
                         help="Also run installed Slither/Mythril analyzers")
-
-    web = sub.add_parser("web", help="Start the SolGuard browser terminal")
-    web.add_argument("--host", default="127.0.0.1", help="Loopback host (default: 127.0.0.1)")
-    web.add_argument("--port", type=int, default=8765)
 
     sub.add_parser("rules", help="List built-in detection rules")
 
@@ -171,14 +183,11 @@ def run_config(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    print_banner()
     if args.command == "scan":
         return run_scan(args)
     if args.command == "scan-github":
         return run_github_scan(args)
-    if args.command == "web":
-        from .web import run_web_server
-        run_web_server(args.host, args.port)
-        return 0
     if args.command == "rules":
         return run_rules()
     if args.command == "config":

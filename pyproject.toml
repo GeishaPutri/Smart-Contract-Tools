@@ -18,5 +18,3 @@ solguard = "solguard.cli:main"
 [tool.setuptools.packages.find]
 include = ["solguard*"]
 
-[tool.setuptools.package-data]
-solguard = ["web_static/*.html"]
