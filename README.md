@@ -18,24 +18,48 @@ SolGuard is a cross-platform terminal tool for heuristic Solidity smart-contract
 - Public GitHub repository scanning with a supplied repository URL
 - Local browser terminal with memory, recaps, skills, and API-key setup
 - Optional Slither/Mythril integration
+
 - API key via secure prompt or environment variable
 - No third-party Python dependencies
 - Windows and Linux/Kali support
 
+## Screenshots
+
+### Web terminal
+
+![SolGuard web terminal](docs/solguard-web.png)
+
+### Terminal
+
+![SolGuard terminal](docs/solguard-terminal.png)
+
 ## Installation
 
 SolGuard requires Python 3.10 or newer.
+
+You need Git and Python 3.10+ installed and available on `PATH`.
+
+Verify both before installing:
+
+```bash
+git --version
+python --version
+```
+
+On Windows, use `py --version` if `python --version` is unavailable.
 
 ### Windows PowerShell
 
 ```powershell
 git clone https://github.com/GeishaPutri/Smart-Contract-Tools.git
 cd Smart-Contract-Tools
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e .
-solguard --help
+py -3.10 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\solguard.exe --help
 ```
+
+PowerShell activation is optional. The commands above invoke the virtual-environment executables directly.
 
 ### Kali Linux
 

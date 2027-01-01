@@ -4,130 +4,252 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="solguard-session-token" content="{{SESSION_TOKEN}}">
-  <title>SolGuard Web Terminal</title>
+  <title>SolGuard Console</title>
   <style>
-    :root { color-scheme: dark; --bg:#070d20; --panel:#101a33; --panel2:#151f42; --line:#29365f; --indigo:#6366f1; --violet:#8b5cf6; --emerald:#34d399; --text:#eef2ff; --muted:#a5b4fc; --danger:#fb7185; }
+    :root {
+      color-scheme: dark;
+      --night:#070b18;
+      --navy:#0b1325;
+      --surface:#10192d;
+      --surface-2:#131e36;
+      --line:#263455;
+      --muted:#8091ad;
+      --text:#edf2ff;
+      --indigo:#6366f1;
+      --violet:#9b87f5;
+      --emerald:#35d399;
+      --danger:#fb7185;
+      --amber:#f4c76a;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:radial-gradient(circle at 15% 0%,#1b1747 0,transparent 34%),radial-gradient(circle at 85% 12%,#102e3a 0,transparent 28%),var(--bg); color:var(--text); font:15px/1.45 Inter,system-ui,sans-serif; min-height:100vh; }
-    header { display:flex; justify-content:space-between; gap:16px; padding:18px 24px; border-bottom:1px solid rgba(99,102,241,.28); background:rgba(7,13,32,.78); backdrop-filter:blur(14px); position:sticky; top:0; z-index:5; }
-    h1,h2 { margin:0 0 10px; }
-    h1 { color:#c4b5fd; font-size:23px; letter-spacing:.01em; }
-    h2 { color:#dbeafe; font-size:16px; }
-    main { max-width:1320px; margin:auto; padding:22px; display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:18px; }
-    .panel { background:linear-gradient(145deg,rgba(16,26,51,.96),rgba(21,31,66,.82)); border:1px solid rgba(99,102,241,.26); border-radius:14px; padding:18px; box-shadow:0 18px 45px rgba(0,0,0,.22); min-height:180px; }
-    .terminal { grid-row:span 3; }
-    #output { height:64vh; min-height:400px; overflow:auto; white-space:pre-wrap; background:#050914; border:1px solid #243252; border-radius:9px; padding:16px; font:13px/1.55 ui-monospace,Consolas,monospace; box-shadow:inset 0 0 28px rgba(99,102,241,.08); }
-    .prompt { display:flex; gap:8px; margin-top:12px; }
-    input,textarea,button { font:inherit; border:1px solid #35456d; border-radius:8px; padding:10px 12px; background:#090f24; color:var(--text); }
-    input,textarea { width:100%; }
-    input:focus,textarea:focus { outline:2px solid rgba(139,92,246,.45); border-color:var(--violet); }
-    button { background:linear-gradient(135deg,var(--indigo),var(--violet)); color:white; border:none; font-weight:750; cursor:pointer; box-shadow:0 8px 22px rgba(99,102,241,.22); }
-    button:hover { filter:brightness(1.12); transform:translateY(-1px); }
-    button.secondary { background:#182449; color:var(--text); border:1px solid #37476f; box-shadow:none; }
-    .row { display:flex; gap:8px; margin-top:8px; }
-    .muted { color:var(--muted); }
-    .notice { border-left:3px solid var(--emerald); padding:10px 12px; background:rgba(52,211,153,.08); margin-bottom:12px; border-radius:4px; }
-    .item { border-bottom:1px solid rgba(99,102,241,.18); padding:10px 0; }
+    html,body { height:100%; }
+    body {
+      margin:0;
+      background:var(--night);
+      color:var(--text);
+      font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      overflow:hidden;
+    }
+    button,input,textarea { font:inherit; }
+    button { cursor:pointer; }
+    .app { height:100vh; display:grid; grid-template-columns:220px 1fr; }
+    .rail {
+      background:#080e20;
+      border-right:1px solid #202c49;
+      padding:22px 14px;
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+    .brand { display:flex; align-items:center; gap:11px; padding:2px 8px 22px; border-bottom:1px solid #202c49; }
+    .mark {
+      width:34px;height:34px;border:1px solid #6d66f2;border-radius:7px;
+      display:grid;place-items:center;background:#14183d;color:#c8c4ff;font-weight:800;
+      box-shadow:0 0 18px rgba(99,102,241,.18);
+    }
+    .brand strong { display:block;font-size:15px;letter-spacing:.02em; }
+    .brand span { color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em; }
+    .nav-label { color:#66799a;font-size:10px;text-transform:uppercase;letter-spacing:.16em;margin:22px 10px 8px; }
+    .nav-item {
+      width:100%;text-align:left;border:0;background:transparent;color:#9aaac4;
+      padding:9px 10px;border-radius:5px;margin:1px 0;display:flex;align-items:center;gap:9px;
+    }
+    .nav-item:hover,.nav-item.active { background:#151f3a;color:#eef2ff; }
+    .nav-item.active { box-shadow:inset 2px 0 var(--indigo); }
+    .nav-key { margin-left:auto;font:11px ui-monospace,monospace;color:#68799a; }
+    .rail-bottom { margin-top:auto;border-top:1px solid #202c49;padding:14px 8px 2px;color:var(--muted);font-size:12px; }
+    .status-line { display:flex;align-items:center;gap:8px;color:#c4f8df; }
+    .dot { width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 9px rgba(53,211,153,.7); }
+    .shell { min-width:0;display:grid;grid-template-rows:58px 1fr; }
+    .topbar {
+      border-bottom:1px solid #202c49;background:rgba(11,19,37,.94);
+      display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+    }
+    .breadcrumb { color:#8292ae;font-size:13px; }
+    .breadcrumb strong { color:#eef2ff;font-weight:600; }
+    .top-actions { display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px; }
+    .pill { border:1px solid #30405f;border-radius:999px;padding:4px 9px;background:#10192d;color:#b8c5dc; }
+    .workspace { min-height:0;padding:18px 20px 22px;display:grid;grid-template-columns:minmax(520px,1fr) 310px;gap:16px; }
+    .main-column,.side-column { min-height:0;display:flex;flex-direction:column;gap:14px; }
+    .panel {
+      background:var(--surface);border:1px solid #263455;border-radius:8px;
+      min-width:0;overflow:hidden;
+    }
+    .panel-title {
+      height:48px;padding:0 16px;border-bottom:1px solid #263455;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .panel-title h2 { margin:0;font-size:13px;letter-spacing:.02em;font-weight:650; }
+    .panel-title .sub { color:var(--muted);font-size:11px; }
+    .terminal { flex:1;display:flex;flex-direction:column;min-height:360px; }
+    .terminal-tabs { display:flex;align-items:center;border-bottom:1px solid #263455;height:42px;padding:0 12px;gap:4px; }
+    .tab { background:transparent;border:0;color:#7f90ac;padding:8px 11px;border-radius:4px;font-size:12px; }
+    .tab.active { background:#182342;color:#dcdcff; }
+    #output {
+      flex:1;min-height:320px;overflow:auto;padding:18px 20px;margin:0;
+      background:#070d1b;color:#dbe7f7;font:13px/1.58 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+      white-space:pre-wrap;
+    }
+    .terminal-form { border-top:1px solid #263455;padding:12px 14px;background:#0d162a;display:flex;gap:9px; }
+    .prompt-symbol { color:var(--emerald);padding:10px 0;font:14px ui-monospace,monospace; }
+    input,textarea {
+      width:100%;border:1px solid #30405f;border-radius:5px;background:#080f20;color:#edf2ff;
+      padding:9px 10px;outline:none;
+    }
+    input:focus,textarea:focus { border-color:#7771f2;box-shadow:0 0 0 2px rgba(99,102,241,.12); }
+    .run-button { border:0;border-radius:5px;background:#5f60df;color:white;padding:0 18px;font-weight:650; }
+    .run-button:hover { background:#7471ed; }
+    .quick-row { display:flex;gap:7px;padding:10px 14px;border-top:1px solid #263455;flex-wrap:wrap; }
+    .quick-row button {
+      border:1px solid #30405f;background:#121e34;color:#aab8cf;border-radius:4px;padding:5px 8px;font-size:11px;
+    }
+    .quick-row button:hover { border-color:#6d66f2;color:#ececff; }
+    .side-column { overflow:auto;padding-right:2px; }
+    .section { padding:14px 15px; }
+    .section + .section { border-top:1px solid #263455; }
+    .section h3 { margin:0 0 9px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#8ea0bd; }
+    .notice { color:#aebbd1;font-size:12px;border-left:2px solid var(--emerald);padding-left:10px;margin-bottom:12px; }
+    .field-label { display:block;margin:9px 0 5px;color:#8292ad;font-size:11px;text-transform:uppercase;letter-spacing:.08em; }
+    .button-secondary { border:1px solid #38486b;background:#17233c;color:#dce5f6;border-radius:5px;padding:8px 10px;font-size:12px;margin-top:8px; }
+    .button-primary { border:0;background:#5f60df;color:white;border-radius:5px;padding:8px 10px;font-size:12px;margin-top:8px;font-weight:650; }
+    .metrics { display:grid;grid-template-columns:1fr 1fr;border:1px solid #263455;border-radius:5px;overflow:hidden;margin-top:10px; }
+    .metric { padding:10px 11px;background:#0d162a; }
+    .metric + .metric { border-left:1px solid #263455; }
+    .metric strong { display:block;font:22px ui-monospace,monospace;color:#c9c4ff; }
+    .metric span { color:var(--muted);font-size:11px; }
+    .item { border-bottom:1px solid #263455;padding:9px 0;font-size:12px;color:#bdc9dc; }
     .item:last-child { border:0; }
-    code { color:var(--emerald); }
-    .status { display:inline-flex; align-items:center; gap:7px; color:#bbf7d0; font-size:13px; }
-    .dot { width:8px; height:8px; border-radius:50%; background:var(--emerald); box-shadow:0 0 12px var(--emerald); }
-    .quick { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 0; }
-    .quick button { padding:7px 9px; font-size:12px; background:#182449; border:1px solid #37476f; box-shadow:none; }
-    .badge { display:inline-block; padding:3px 7px; border-radius:999px; background:rgba(139,92,246,.18); color:#ddd6fe; font-size:12px; }
-    .grid-two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .metric { background:#091126; border:1px solid #29365f; border-radius:9px; padding:12px; }
-    .metric strong { display:block; color:#c4b5fd; font-size:20px; }
-    @media (max-width:820px) { main { grid-template-columns:1fr; } .terminal { grid-row:auto; } }
+    .item strong { color:#e8eeff; }
+    .badge { display:inline-block;border:1px solid #4d4a83;background:#1b1d43;color:#d9d5ff;border-radius:999px;padding:2px 6px;font-size:10px;text-transform:uppercase; }
+    .muted { color:var(--muted); }
+    .source-area { display:none;padding:14px; }
+    .source-area.active { display:block; }
+    #source-code { min-height:280px;font:12px/1.5 ui-monospace,monospace;resize:vertical;margin-top:8px; }
+    #source-result { max-height:240px;overflow:auto;margin-top:10px;font-size:12px; }
+    #report-history { max-height:170px;overflow:auto; }
+    .footer { padding:8px 14px;border-top:1px solid #263455;color:#68799a;font-size:11px;display:flex;justify-content:space-between; }
+    @media (max-width:980px) {
+      body { overflow:auto; }
+      .app { height:auto;min-height:100vh;grid-template-columns:1fr; }
+      .rail { display:none; }
+      .workspace { grid-template-columns:1fr;padding:12px; }
+      .side-column { overflow:visible; }
+      #output { min-height:420px; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div><h1>SolGuard Web Terminal</h1><div class="muted">Local, memory-aware smart-contract security review</div></div>
-    <div class="status"><span class="dot"></span><span id="server-status">Checking loopback server...</span></div>
-  </header>
-  <main>
-    <section class="panel terminal">
-      <h2>Terminal</h2>
-      <div id="output">SolGuard web terminal ready.
-Type help, scan &lt;path&gt;, scan-github &lt;url&gt;, rules, or config status.
-No shell commands are accepted.
-Scan reports include potential review gaps.</div>
-      <form class="prompt" id="command-form">
-        <input id="command" autocomplete="off" aria-label="SolGuard command" placeholder="scan ./contracts">
-        <button>Run</button>
-      </form>
-      <div class="quick">
-        <button data-command="help">Help</button>
-        <button data-command="rules">Rules</button>
-        <button data-command="scan .">Scan project</button>
-        <button data-command="config status">Config status</button>
-      </div>
-      <div class="muted" style="margin-top:8px">Memory is saved locally in <code>~/.solguard/memory.db</code>.</div>
-    </section>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand"><div class="mark">SG</div><div><strong>SolGuard</strong><span>Security Console</span></div></div>
+      <div class="nav-label">Workspace</div>
+      <button class="nav-item active" data-view="terminal">Terminal <span class="nav-key">01</span></button>
+      <button class="nav-item" data-view="source">Source analyzer <span class="nav-key">02</span></button>
+      <button class="nav-item" data-view="memory">Memory <span class="nav-key">03</span></button>
+      <button class="nav-item" data-view="skills">Skills <span class="nav-key">04</span></button>
+      <div class="nav-label">Data</div>
+      <button class="nav-item" data-view="reports">Scan history <span class="nav-key">05</span></button>
+      <div class="rail-bottom"><div class="status-line"><span class="dot"></span><span id="server-status">Loopback online</span></div><div style="margin-top:6px">127.0.0.1:8765</div></div>
+    </aside>
 
-    <section class="panel">
-      <h2>Optional API key</h2>
-      <div class="notice">Static scanning works without an API key. Add a provider key only if you plan to enable a provider-backed workflow.</div>
-      <label class="muted" for="provider">Provider</label>
-      <input id="provider" value="openai">
-      <label class="muted" for="api-key" style="display:block;margin-top:8px">API key</label>
-      <input id="api-key" type="password" autocomplete="off" placeholder="Paste key">
-      <button style="margin-top:8px" id="save-key">Save locally</button>
-      <div id="key-status" class="muted"></div>
-    </section>
+    <div class="shell">
+      <header class="topbar">
+        <div class="breadcrumb">SolGuard / <strong id="view-name">Terminal</strong></div>
+        <div class="top-actions"><span class="pill">80 detection rules</span><span class="pill">Local mode</span></div>
+      </header>
 
-    <section class="panel">
-      <h2>Paste-source analyzer</h2>
-      <div class="notice">Analyze pasted Solidity source without creating a local file. Results are heuristic and include potential review gaps.</div>
-      <input id="source-name" value="pasted-contract.sol" aria-label="Source name">
-      <textarea id="source-code" rows="10" placeholder="pragma solidity ^0.8.0;..." style="margin-top:8px"></textarea>
-      <button id="analyze-source" style="margin-top:8px">Analyze source</button>
-      <div id="source-result" class="muted" style="margin-top:10px"></div>
-    </section>
+      <main class="workspace">
+        <div class="main-column">
+          <section class="panel terminal" id="terminal-panel">
+            <div class="panel-title"><h2>Security terminal</h2><span class="sub">Allowlisted commands only</span></div>
+            <div class="terminal-tabs">
+              <button class="tab active" data-tab="console">Console</button>
+              <button class="tab" data-tab="source">Source</button>
+              <button class="tab" data-tab="history">History</button>
+            </div>
+            <pre id="output">SolGuard console ready.
+Enter help, rules, scan &lt;path&gt;, or scan-github &lt;url&gt;.
+This interface does not execute arbitrary shell commands.</pre>
+            <form class="terminal-form" id="command-form">
+              <span class="prompt-symbol">$</span>
+              <input id="command" autocomplete="off" aria-label="SolGuard command" placeholder="scan ./contracts">
+              <button class="run-button">Run</button>
+            </form>
+            <div class="quick-row">
+              <button data-command="help">help</button>
+              <button data-command="rules">rules</button>
+              <button data-command="scan .">scan .</button>
+              <button data-command="config status">config status</button>
+            </div>
+            <div class="footer"><span>Memory: ~/.solguard/memory.db</span><span>Session authenticated</span></div>
+          </section>
 
-    <section class="panel">
-      <h2>Memory recap</h2>
-      <div id="recap" class="muted">Loading...</div>
-      <div class="grid-two" style="margin-top:12px">
-        <div class="metric"><strong id="memory-count">0</strong><span class="muted">saved memories</span></div>
-        <div class="metric"><strong id="skill-count">0</strong><span class="muted">skills</span></div>
-      </div>
-      <div class="row"><button class="secondary" id="refresh-recap">Refresh recap</button></div>
-    </section>
+          <section class="panel source-area" id="source-panel">
+            <div class="panel-title"><h2>Source analyzer</h2><span class="sub">Paste Solidity, analyze locally</span></div>
+            <div style="padding:14px">
+              <input id="source-name" value="pasted-contract.sol" aria-label="Source name">
+              <textarea id="source-code" placeholder="pragma solidity ^0.8.0;..."></textarea>
+              <button class="button-primary" id="analyze-source">Analyze source</button>
+              <div id="source-result" class="muted"></div>
+            </div>
+          </section>
+        </div>
 
-    <section class="panel">
-      <h2>Skills</h2>
-      <div id="skills" class="muted">Loading...</div>
-      <label class="muted" for="skill-name" style="display:block;margin-top:10px">New skill name</label>
-      <input id="skill-name" placeholder="my-audit-checklist">
-      <label class="muted" for="skill-content" style="display:block;margin-top:8px">Instructions</label>
-      <textarea id="skill-content" rows="4" placeholder="Review..."></textarea>
-      <button style="margin-top:8px" id="save-skill">Save skill</button>
-    </section>
+        <aside class="side-column">
+          <section class="panel" id="memory-panel">
+            <div class="panel-title"><h2>Activity</h2><span class="sub">Local memory</span></div>
+            <div class="section">
+              <h3>Recap</h3>
+              <div id="recap" class="muted">Loading...</div>
+              <div class="metrics"><div class="metric"><strong id="memory-count">0</strong><span>memories</span></div><div class="metric"><strong id="skill-count">0</strong><span>skills</span></div></div>
+              <button class="button-secondary" id="refresh-recap">Refresh</button>
+            </div>
+          </section>
 
-    <section class="panel">
-      <h2>Saved scan history</h2>
-      <div id="report-history" class="muted">Loading...</div>
-      <button class="secondary" id="export-latest" style="margin-top:10px">Export latest JSON</button>
-    </section>
-  </main>
+          <section class="panel" id="api-panel">
+            <div class="panel-title"><h2>Provider setup</h2><span class="sub">Optional</span></div>
+            <div class="section">
+              <div class="notice">Static analysis runs locally without an API key. Add a provider key only for a provider-backed workflow.</div>
+              <label class="field-label" for="provider">Provider</label>
+              <input id="provider" value="openai">
+              <label class="field-label" for="api-key">API key</label>
+              <input id="api-key" type="password" autocomplete="off" placeholder="Paste key">
+              <button class="button-primary" id="save-key">Save locally</button>
+              <div id="key-status" class="muted" style="margin-top:8px"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="skills-panel">
+            <div class="panel-title"><h2>Audit skills</h2><span class="sub">Reusable checks</span></div>
+            <div class="section"><div id="skills" class="muted">Loading...</div>
+              <label class="field-label" for="skill-name">New skill</label>
+              <input id="skill-name" placeholder="audit-checklist">
+              <label class="field-label" for="skill-content">Instructions</label>
+              <textarea id="skill-content" rows="3" placeholder="Review..."></textarea>
+              <button class="button-primary" id="save-skill">Save skill</button>
+            </div>
+          </section>
+
+          <section class="panel" id="reports-panel">
+            <div class="panel-title"><h2>Report history</h2><span class="sub">Local only</span></div>
+            <div class="section"><div id="report-history" class="muted">Loading...</div><button class="button-secondary" id="export-latest">Export latest JSON</button></div>
+          </section>
+        </aside>
+      </main>
+    </div>
+  </div>
+
   <script>
     const output = document.getElementById('output');
+    const token = document.querySelector('meta[name="solguard-session-token"]').content;
     async function jsonPost(url, body) {
-      const token = document.querySelector('meta[name="solguard-session-token"]').content;
-      const response = await fetch(url, {
-        method:'POST',
-        headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + token},
-        body:JSON.stringify(body)
-      });
+      const response = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + token}, body:JSON.stringify(body)});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Request failed');
       return data;
     }
     async function runTerminal(command) {
       if (!command) return;
-      document.getElementById('command').value = command;
       output.textContent += '\n$ ' + command + '\n';
       try {
         const data = await jsonPost('/api/command', {command});
@@ -138,13 +260,11 @@ Scan reports include potential review gaps.</div>
       document.getElementById('command').value = '';
       refreshRecap();
     }
-    document.getElementById('command-form').addEventListener('submit', async event => {
+    document.getElementById('command-form').addEventListener('submit', event => {
       event.preventDefault();
       runTerminal(document.getElementById('command').value.trim());
     });
-    document.querySelectorAll('[data-command]').forEach(button =>
-      button.addEventListener('click', () => runTerminal(button.dataset.command))
-    );
+    document.querySelectorAll('[data-command]').forEach(button => button.addEventListener('click', () => runTerminal(button.dataset.command)));
     async function refreshRecap() {
       const data = await fetch('/api/recap').then(r => r.json());
       document.getElementById('recap').textContent = data.summary;
@@ -154,17 +274,19 @@ Scan reports include potential review gaps.</div>
       const data = await fetch('/api/skills').then(r => r.json());
       document.getElementById('skill-count').textContent = data.skills.length;
       document.getElementById('skills').innerHTML = data.skills.map(s =>
-        '<div class="item"><strong>' + s.name.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</strong><br>' +
-        s.content.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</div>'
+        '<div class="item"><strong>' + escapeHtml(s.name) + '</strong><br>' + escapeHtml(s.content) + '</div>'
       ).join('');
     }
     async function refreshReports() {
       const data = await fetch('/api/reports').then(r => r.json());
       const reports = data.reports || [];
       document.getElementById('report-history').innerHTML = reports.length
-        ? reports.map(r => '<div class="item"><strong>' + r.name + '</strong><br><span class="muted">' + r.kind + ' • ' + r.created_at + '</span></div>').join('')
-        : 'No source scans saved yet.';
+        ? reports.map(r => '<div class="item"><strong>' + escapeHtml(r.name) + '</strong><br><span class="muted">' + escapeHtml(r.created_at) + '</span></div>').join('')
+        : 'No reports saved.';
       document.getElementById('report-history').dataset.latest = reports.length ? reports[0].payload : '';
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
     document.getElementById('save-key').onclick = async () => {
       try {
@@ -174,14 +296,23 @@ Scan reports include potential review gaps.</div>
       } catch (error) { document.getElementById('key-status').textContent = error.message; }
     };
     document.getElementById('save-skill').onclick = async () => {
-      const name = document.getElementById('skill-name').value.trim();
-      const content = document.getElementById('skill-content').value.trim();
       try {
-        await jsonPost('/api/skills', {name, content});
+        await jsonPost('/api/skills', {name:document.getElementById('skill-name').value, content:document.getElementById('skill-content').value});
         document.getElementById('skill-name').value = '';
         document.getElementById('skill-content').value = '';
         refreshSkills();
       } catch (error) { alert(error.message); }
+    };
+    document.getElementById('analyze-source').onclick = async () => {
+      try {
+        const data = await jsonPost('/api/analyze-source', {name:document.getElementById('source-name').value, source:document.getElementById('source-code').value});
+        document.getElementById('source-result').innerHTML =
+          '<strong>' + data.findings.length + ' finding(s)</strong>' +
+          data.findings.map(f => '<div class="item"><span class="badge">' + escapeHtml(f.severity) + '</span> ' + escapeHtml(f.rule_id) + ' — ' + escapeHtml(f.title) + '<br><span class="muted">' + escapeHtml(f.description) + '</span></div>').join('') +
+          '<div class="item"><strong>Potential review gaps</strong><br>' + data.potentialReviewGaps.map(escapeHtml).join('<br>') + '</div>';
+        refreshRecap();
+        refreshReports();
+      } catch (error) { document.getElementById('source-result').textContent = error.message; }
     };
     document.getElementById('refresh-recap').onclick = refreshRecap;
     document.getElementById('export-latest').onclick = () => {
@@ -190,31 +321,27 @@ Scan reports include potential review gaps.</div>
       const blob = new Blob([payload], {type:'application/json'});
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = url;
-      link.download = 'solguard-report.json';
-      link.click();
+      link.href = url; link.download = 'solguard-report.json'; link.click();
       URL.revokeObjectURL(url);
     };
-    document.getElementById('analyze-source').onclick = async () => {
-      const source = document.getElementById('source-code').value;
-      const name = document.getElementById('source-name').value.trim();
-      try {
-        const data = await jsonPost('/api/analyze-source', {source, name});
-        document.getElementById('source-result').innerHTML =
-          '<strong>' + data.findings.length + ' finding(s)</strong><br>' +
-          data.findings.map(f => '<div class="item"><span class="badge">' + f.severity.toUpperCase() + '</span> ' +
-            f.rule_id + ' - ' + f.title + '<br><span class="muted">' + f.description + '</span></div>').join('') +
-          '<div class="item"><strong>Potential review gaps</strong><br>' +
-          data.potentialReviewGaps.map(g => '• ' + g).join('<br>') + '</div>';
-        refreshRecap();
-        refreshReports();
-      } catch (error) { document.getElementById('source-result').textContent = error.message; }
-    };
-    fetch('/api/health').then(r => r.json()).then(data => {
-      document.getElementById('server-status').textContent = 'HTTP 127.0.0.1:' + location.port + ' online';
-    }).catch(() => {
-      document.getElementById('server-status').textContent = 'Server unavailable';
-    });
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+      document.getElementById('view-name').textContent = button.textContent.trim().replace(/\d+$/, '').trim();
+      const view = button.dataset.view;
+      document.getElementById('terminal-panel').style.display = view === 'source' ? 'none' : 'flex';
+      document.getElementById('source-panel').classList.toggle('active', view === 'source');
+      if (view === 'memory') document.getElementById('memory-panel').scrollIntoView({behavior:'smooth'});
+      if (view === 'skills') document.getElementById('skills-panel').scrollIntoView({behavior:'smooth'});
+      if (view === 'reports') document.getElementById('reports-panel').scrollIntoView({behavior:'smooth'});
+    }));
+    document.querySelectorAll('[data-tab]').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('[data-tab]').forEach(item => item.classList.remove('active'));
+      tab.classList.add('active');
+      if (tab.dataset.tab === 'source') document.querySelector('[data-view="source"]').click();
+      if (tab.dataset.tab === 'history') document.querySelector('[data-view="reports"]').click();
+    }));
+    fetch('/api/health').then(r => r.json()).then(() => document.getElementById('server-status').textContent = 'Loopback online').catch(() => document.getElementById('server-status').textContent = 'Offline');
     refreshRecap();
     refreshSkills();
     refreshReports();
