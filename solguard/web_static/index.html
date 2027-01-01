@@ -105,6 +105,12 @@ Scan reports include potential review gaps.</div>
       <textarea id="skill-content" rows="4" placeholder="Review..."></textarea>
       <button style="margin-top:8px" id="save-skill">Save skill</button>
     </section>
+
+    <section class="panel">
+      <h2>Saved scan history</h2>
+      <div id="report-history" class="muted">Loading...</div>
+      <button class="secondary" id="export-latest" style="margin-top:10px">Export latest JSON</button>
+    </section>
   </main>
   <script>
     const output = document.getElementById('output');
@@ -152,6 +158,14 @@ Scan reports include potential review gaps.</div>
         s.content.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</div>'
       ).join('');
     }
+    async function refreshReports() {
+      const data = await fetch('/api/reports').then(r => r.json());
+      const reports = data.reports || [];
+      document.getElementById('report-history').innerHTML = reports.length
+        ? reports.map(r => '<div class="item"><strong>' + r.name + '</strong><br><span class="muted">' + r.kind + ' • ' + r.created_at + '</span></div>').join('')
+        : 'No source scans saved yet.';
+      document.getElementById('report-history').dataset.latest = reports.length ? reports[0].payload : '';
+    }
     document.getElementById('save-key').onclick = async () => {
       try {
         const data = await jsonPost('/api/api-key', {provider:document.getElementById('provider').value, apiKey:document.getElementById('api-key').value});
@@ -170,6 +184,17 @@ Scan reports include potential review gaps.</div>
       } catch (error) { alert(error.message); }
     };
     document.getElementById('refresh-recap').onclick = refreshRecap;
+    document.getElementById('export-latest').onclick = () => {
+      const payload = document.getElementById('report-history').dataset.latest;
+      if (!payload) return;
+      const blob = new Blob([payload], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'solguard-report.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    };
     document.getElementById('analyze-source').onclick = async () => {
       const source = document.getElementById('source-code').value;
       const name = document.getElementById('source-name').value.trim();
@@ -182,6 +207,7 @@ Scan reports include potential review gaps.</div>
           '<div class="item"><strong>Potential review gaps</strong><br>' +
           data.potentialReviewGaps.map(g => '• ' + g).join('<br>') + '</div>';
         refreshRecap();
+        refreshReports();
       } catch (error) { document.getElementById('source-result').textContent = error.message; }
     };
     fetch('/api/health').then(r => r.json()).then(data => {
@@ -191,6 +217,7 @@ Scan reports include potential review gaps.</div>
     });
     refreshRecap();
     refreshSkills();
+    refreshReports();
   </script>
 </body>
 </html>

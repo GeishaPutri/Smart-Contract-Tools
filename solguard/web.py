@@ -36,6 +36,9 @@ def initialize_database() -> None:
         connection.execute(
             "CREATE TABLE IF NOT EXISTS skills (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, content TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"
         )
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"
+        )
 
 
 def add_memory(kind: str, content: str) -> int:
@@ -68,6 +71,27 @@ def add_skill(name: str, content: str) -> int:
             (name[:100], content[:20000]),
         )
         return int(cursor.lastrowid)
+
+
+def add_report(name: str, kind: str, payload: object) -> int:
+    initialize_database()
+    with sqlite3.connect(memory_db()) as connection:
+        cursor = connection.execute(
+            "INSERT INTO reports(name, kind, payload) VALUES (?, ?, ?)",
+            (name[:200], kind[:50], json.dumps(payload, ensure_ascii=False)),
+        )
+        return int(cursor.lastrowid)
+
+
+def list_reports(limit: int = 20) -> list[dict]:
+    initialize_database()
+    with sqlite3.connect(memory_db()) as connection:
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            "SELECT id, name, kind, payload, created_at FROM reports ORDER BY id DESC LIMIT ?",
+            (max(1, min(limit, 100)),),
+        ).fetchall()
+        return [dict(row) for row in rows]
 
 
 def list_skills() -> list[dict]:
@@ -211,6 +235,9 @@ class SolGuardHandler(BaseHTTPRequestHandler):
         if path == "/api/skills":
             self._json(200, {"skills": list_skills()})
             return
+        if path == "/api/reports":
+            self._json(200, {"reports": list_reports()})
+            return
         self._json(404, {"error": "Not found"})
 
     def do_POST(self) -> None:
@@ -262,11 +289,13 @@ class SolGuardHandler(BaseHTTPRequestHandler):
                     raise ValueError("Solidity source exceeds the 1 MB limit")
                 findings = analyze_source(source, name)
                 add_memory("source-analysis", f"{name}: {len(findings)} finding(s)")
-                self._json(200, {
+                payload = {
                     "name": name,
                     "findings": [finding.__dict__ for finding in findings],
                     "potentialReviewGaps": POTENTIAL_GAPS,
-                })
+                }
+                add_report(name, "source", payload)
+                self._json(200, payload)
                 return
             self._json(404, {"error": "Not found"})
         except (ValueError, json.JSONDecodeError) as exc:

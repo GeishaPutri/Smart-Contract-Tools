@@ -212,6 +212,26 @@ class AnalyzerTests(unittest.TestCase):
         findings = analyze_source(source, "C.sol")
         self.assertTrue(any(f.rule_id == "SG-067" for f in findings))
 
+    def test_detects_unlimited_allowance(self):
+        source = "contract C { function approve(IERC20 token) external { token.approve(address(this), type(uint256).max); } }"
+        findings = analyze_source(source, "C.sol")
+        self.assertTrue(any(f.rule_id == "SG-071" for f in findings))
+
+    def test_detects_delegatecall_in_loop(self):
+        source = "contract C { function f(address[] memory targets) external { for(uint i;i<targets.length;i++){targets[i].delegatecall(\"\");} } }"
+        findings = analyze_source(source, "C.sol")
+        self.assertTrue(any(f.rule_id == "SG-074" for f in findings))
+
+    def test_detects_public_implementation_setter(self):
+        source = "contract C { function setImplementation(address implementation) external { } }"
+        findings = analyze_source(source, "C.sol")
+        self.assertTrue(any(f.rule_id == "SG-076" for f in findings))
+
+    def test_detects_typed_data_without_nonce(self):
+        source = "contract C { function f(bytes32 hash) external { bytes32 h = _hashTypedDataV4(hash); } }"
+        findings = analyze_source(source, "C.sol")
+        self.assertTrue(any(f.rule_id == "SG-080" for f in findings))
+
 
 if __name__ == "__main__":
     unittest.main()

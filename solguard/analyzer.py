@@ -232,6 +232,36 @@ RULES = [
     ("SG-070", "Sensitive configuration in source", "medium", "medium",
      "A sensitive API URL, endpoint, or configuration value is embedded in contract source.",
      "Keep deployment configuration outside contracts or use documented, governed settings."),
+    ("SG-071", "Unlimited token allowance", "medium", "medium",
+     "An unbounded ERC20 allowance is granted to a protocol or spender.",
+     "Use scoped allowances and revoke or replace them after use."),
+    ("SG-072", "Exact block deadline", "medium", "medium",
+     "Block number or timestamp is compared as an exact deadline.",
+     "Use protocol-defined tolerances and validate the correct network clock."),
+    ("SG-073", "Unsafe abi.decode", "high", "medium",
+     "External returndata or calldata is decoded without explicit length validation.",
+     "Validate ABI data length and handle decode failures explicitly."),
+    ("SG-074", "Delegatecall inside loop", "critical", "high",
+     "Delegatecall executes repeatedly with loop state and external control.",
+     "Avoid delegatecall in loops and use bounded, allowlisted execution."),
+    ("SG-075", "Ignored staticcall result", "high", "high",
+     "A staticcall result is ignored or not validated.",
+     "Capture success and returndata, then require success and validate length."),
+    ("SG-076", "Public implementation setter", "critical", "high",
+     "An implementation or proxy target setter is externally callable without obvious role control.",
+     "Restrict upgrades to governance or multisig and validate target code."),
+    ("SG-077", "Initializer ownership takeover", "critical", "high",
+     "An initializer assigns privileged ownership directly from caller-controlled input.",
+     "Use role-verified initialization and prevent repeated or front-run initialization."),
+    ("SG-078", "Contract balance used as invariant", "high", "medium",
+     "Raw contract balance is compared or used as protocol invariant.",
+     "Use explicit liabilities and accounting state instead of raw balance."),
+    ("SG-079", "Raw selector dispatch", "high", "medium",
+     "Fallback dispatch uses raw function selectors without allowlisting.",
+     "Allowlist selectors and validate calldata length and target behavior."),
+    ("SG-080", "EIP-712 nonce absent", "high", "medium",
+     "Typed-data signatures are used without an obvious nonce or replay cancellation.",
+     "Use per-signer nonces, deadlines, domain separation, and replay invalidation."),
 ]
 
 
@@ -731,6 +761,53 @@ def analyze_source(source: str, display_path: str) -> list[Finding]:
     )
     if sensitive_endpoint:
         add("SG-070", sensitive_endpoint.start())
+
+    for function in function_infos:
+        unlimited_allowance = re.search(r"\.(approve|safeApprove)\s*\([^;]{0,120}\b(type\s*\(\s*uint(?:256)?\s*\)\.max|maxUint256)\b", function.body)
+        if unlimited_allowance:
+            add("SG-071", function.start + unlimited_allowance.start())
+
+        exact_deadline = re.search(r"\b(block\.number|block\.timestamp|now)\b\s*(==|!=)\s*[A-Za-z_$][\w$]*", function.body)
+        if exact_deadline:
+            add("SG-072", function.start + exact_deadline.start())
+
+        decode = re.search(r"\babi\.decode\s*\(", function.body)
+        if decode:
+            tail = function.body[decode.start():decode.start() + 160]
+            if not re.search(r"\b(length|offset|returndata|calldata)\b", tail, re.I):
+                add("SG-073", function.start + decode.start())
+
+        loop = re.search(r"\b(for|while)\s*\(", function.body)
+        if loop:
+            loop_body = function.body[loop.end():loop.end() + 800]
+            if re.search(r"\bdelegatecall\s*\(", loop_body):
+                add("SG-074", function.start + loop.start())
+
+        static_call = re.search(r"\bstaticcall\s*\(", function.body)
+        if static_call:
+            tail = function.body[static_call.end():static_call.end() + 160]
+            if not re.search(r"\b(bool\s+success|require\s*\(\s*success|if\s*\(\s*!?\s*success)", tail):
+                add("SG-075", function.start + static_call.start())
+
+        implementation_setter = re.search(r"\b(setImplementation|upgradeTo|upgradeToAndCall|updateImplementation)\b", function.name)
+        if implementation_setter and function.visibility in {"external", "public"}:
+            if not re.search(r"\b(onlyOwner|onlyRole|governance|timelock|authorized)\b", function.header, re.I):
+                add("SG-076", function.start + implementation_setter.start())
+
+        initialize = re.search(r"\binitialize\w*\b", function.name)
+        if initialize and re.search(r"\b(owner|admin)\s*=\s*(msg\.sender|[A-Za-z_$][\w$]*)", function.body):
+            if not re.search(r"\b(initializer|reinitializer|onlyOwner|onlyRole)\b", function.header, re.I):
+                add("SG-077", function.start)
+
+        if re.search(r"\baddress\s*\(\s*this\s*\)\.balance\b", function.body) and re.search(r"\b(==|!=)\b", function.body):
+            add("SG-078", function.start)
+
+        if re.search(r"\bfallback\b", function.name) or re.search(r"\breceive\b", function.name):
+            if re.search(r"\b(msg\.data\s*\[\s*[0-4]\s*\]|bytes4\s*\(\s*msg\.data|selector)\b", function.body):
+                add("SG-079", function.start)
+
+        if re.search(r"\b(?:_?hashTypedDataV4|typedDataHash|DOMAIN_SEPARATOR)\b|TypedDataV4", function.name + function.body) and not re.search(r"\bnonce\b", function.body, re.I):
+            add("SG-080", function.start)
 
     for match in re.finditer(r"\b(receive|fallback)\s*\([^)]*\)\s*external\s+payable", clean):
         body_start = clean.find("{", match.end())
