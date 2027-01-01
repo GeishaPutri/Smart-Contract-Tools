@@ -22,12 +22,6 @@ SolGuard is a cross-platform terminal tool for heuristic Solidity smart-contract
 - No third-party Python dependencies
 - Windows and Linux/Kali support
 
-## Screenshots
-
-### Terminal-only mode (PowerShell)
-
-<img src="docs/solguard-terminal.png" alt="SolGuard terminal-only mode" width="880">
-
 ## Installation
 
 SolGuard requires Python 3.10 or newer.
