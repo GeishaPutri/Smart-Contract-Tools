@@ -27,11 +27,11 @@ SolGuard is a cross-platform terminal tool for heuristic Solidity smart-contract
 
 ### Web terminal
 
-![SolGuard web terminal](docs/solguard-web.png)
+<img src="docs/solguard-web.png" alt="SolGuard web terminal" width="960">
 
 ### Terminal-only mode (PowerShell)
 
-![SolGuard terminal-only mode](docs/solguard-terminal.png)
+<img src="docs/solguard-terminal.png" alt="SolGuard terminal-only mode" width="880">
 
 ## Installation
 

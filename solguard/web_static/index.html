@@ -8,16 +8,16 @@
   <style>
     :root {
       color-scheme: dark;
-      --night:#070b18;
-      --navy:#0b1325;
-      --surface:#10192d;
-      --surface-2:#131e36;
-      --line:#263455;
-      --muted:#8091ad;
-      --text:#edf2ff;
-      --indigo:#6366f1;
-      --violet:#9b87f5;
-      --emerald:#35d399;
+      --night:#09090d;
+      --navy:#11121a;
+      --surface:#151721;
+      --surface-2:#1b1d28;
+      --line:#343545;
+      --muted:#9b9aa7;
+      --text:#f2efe8;
+      --indigo:#5f73d9;
+      --violet:#a98cff;
+      --emerald:#45d6b1;
       --danger:#fb7185;
       --amber:#f4c76a;
     }
@@ -27,15 +27,15 @@
       margin:0;
       background:var(--night);
       color:var(--text);
-      font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      font:14px/1.45 "Bahnschrift","Segoe UI Variable","Aptos",system-ui,sans-serif;
       overflow:hidden;
     }
     button,input,textarea { font:inherit; }
     button { cursor:pointer; }
     .app { height:100vh; display:grid; grid-template-columns:220px 1fr; }
     .rail {
-      background:#080e20;
-      border-right:1px solid #202c49;
+      background:#0d0d14;
+      border-right:1px solid #2c2d38;
       padding:22px 14px;
       display:flex;
       flex-direction:column;
@@ -43,9 +43,9 @@
     }
     .brand { display:flex; align-items:center; gap:11px; padding:2px 8px 22px; border-bottom:1px solid #202c49; }
     .mark {
-      width:34px;height:34px;border:1px solid #6d66f2;border-radius:7px;
-      display:grid;place-items:center;background:#14183d;color:#c8c4ff;font-weight:800;
-      box-shadow:0 0 18px rgba(99,102,241,.18);
+      width:34px;height:34px;border:1px solid #e17a62;border-radius:3px;
+      display:grid;place-items:center;background:#241713;color:#ffd2c6;font-weight:800;
+      box-shadow:none;
     }
     .brand strong { display:block;font-size:15px;letter-spacing:.02em; }
     .brand span { color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.12em; }
@@ -54,7 +54,7 @@
       width:100%;text-align:left;border:0;background:transparent;color:#9aaac4;
       padding:9px 10px;border-radius:5px;margin:1px 0;display:flex;align-items:center;gap:9px;
     }
-    .nav-item:hover,.nav-item.active { background:#151f3a;color:#eef2ff; }
+    .nav-item:hover,.nav-item.active {     background:#20212b;color:#f2efe8; }
     .nav-item.active { box-shadow:inset 2px 0 var(--indigo); }
     .nav-key { margin-left:auto;font:11px ui-monospace,monospace;color:#68799a; }
     .rail-bottom { margin-top:auto;border-top:1px solid #202c49;padding:14px 8px 2px;color:var(--muted);font-size:12px; }
@@ -62,7 +62,7 @@
     .dot { width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 9px rgba(53,211,153,.7); }
     .shell { min-width:0;display:grid;grid-template-rows:58px 1fr; }
     .topbar {
-      border-bottom:1px solid #202c49;background:rgba(11,19,37,.94);
+      border-bottom:1px solid #202c49;      background:rgba(17,18,26,.94);
       display:flex;align-items:center;justify-content:space-between;padding:0 22px;
     }
     .breadcrumb { color:#8292ae;font-size:13px; }
@@ -72,7 +72,7 @@
     .workspace { min-height:0;padding:18px 20px 22px;display:grid;grid-template-columns:minmax(520px,1fr) 310px;gap:16px; }
     .main-column,.side-column { min-height:0;display:flex;flex-direction:column;gap:14px; }
     .panel {
-      background:var(--surface);border:1px solid #263455;border-radius:8px;
+      background:var(--surface);border:1px solid #343545;border-radius:5px;
       min-width:0;overflow:hidden;
     }
     .panel-title {
@@ -87,10 +87,10 @@
     .tab.active { background:#182342;color:#dcdcff; }
     #output {
       flex:1;min-height:320px;overflow:auto;padding:18px 20px;margin:0;
-      background:#070d1b;color:#dbe7f7;font:13px/1.58 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+      background:#05070c;color:#e7e2d8;font:13px/1.58 "Cascadia Mono","IBM Plex Mono","Courier New",monospace;
       white-space:pre-wrap;
     }
-    .terminal-form { border-top:1px solid #263455;padding:12px 14px;background:#0d162a;display:flex;gap:9px; }
+    .terminal-form { border-top:1px solid #263455;padding:12px 14px;    background:#10131d;display:flex;gap:9px; }
     .prompt-symbol { color:var(--emerald);padding:10px 0;font:14px ui-monospace,monospace; }
     input,textarea {
       width:100%;border:1px solid #30405f;border-radius:5px;background:#080f20;color:#edf2ff;
