@@ -29,8 +29,8 @@ SolGuard requires Python 3.10 or newer.
 ### Windows PowerShell
 
 ```powershell
-git clone <repository-url>
-cd Smart.Contract.Tools
+git clone https://github.com/GeishaPutri/Smart-Contract-Tools.git
+cd Smart-Contract-Tools
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e .
@@ -40,8 +40,8 @@ solguard --help
 ### Kali Linux
 
 ```bash
-git clone <repository-url>
-cd Smart.Contract.Tools
+git clone https://github.com/GeishaPutri/Smart-Contract-Tools.git
+cd Smart-Contract-Tools
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
